@@ -1,22 +1,23 @@
 <template>
-  <div class="syrup"></div>
-</template>
+    <div v-if="currentSyrup.id !== 's1'" class="syrup" :style="{ background:
+  `repeating-linear-gradient(45deg, white, white 10px, ${currentSyrup.color}
+  10px, ${currentSyrup.color} 20px)` }"></div>
+  </template>
 
-<script setup lang="ts"></script>
+<!-- <div class="baseBeverage" :style="{ backgroundColor: currentBase.color }">
+  </div>-->
+
+<script setup lang="ts">
+    import { currentSyrup } from "../stores/beverage";
+</script>
 <style lang="scss" scoped>
 .syrup {
   transform: translateY(400%);
+  background-color: #c6c6c6;
   position: relative;
   width: 100%;
   height: 20%;
   animation: pour-tea 2s 1s forwards;
   z-index: 2;
-  background: repeating-linear-gradient(
-    45deg,
-    var(--texture-color),
-    var(--texture-color) 10px,
-    rgba(225, 207, 149, 1) 10px,
-    rgba(225, 207, 149, 1) 20px
-  );
 }
 </style>
