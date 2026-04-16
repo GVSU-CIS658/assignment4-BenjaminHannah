@@ -1,97 +1,47 @@
-import { ref, Ref } from "vue";
+import { ref } from "vue";
+import { defineStore } from 'pinia';
 
-interface BaseBeverageType {
-  id: string;
-  name: string;
-  color: string;
-}
+import tempsData from '../data/tempretures.json';
+import basesData from '../data/bases.json';
+import creamersData from '../data/creamers.json';
+import syrupsData from '../data/syrups.json';
 
-interface CreamerType {
-  id: string;
-  name: string;
-  color: string;
-}
+export const temps = ref(tempsData as string[]);
+export const bases = ref(basesData as any[]);
+export const creamers = ref(creamersData as any[]);
+export const syrups = ref(syrupsData as any[]);
 
-interface SyrupType {
-  id: string;
-  name: string;
-  color: string;
-}
+export const currentTemp = ref(temps.value[0]);
+export const currentBase = ref(bases.value[0]);
+export const currentCreamer = ref(creamers.value[0]);
+export const currentSyrup = ref(syrups.value[0]);
 
-const temps: Ref<string[]> = ref(["Hot", "Cold"]);
+export const useBeverageStore = defineStore('beverage', () => {
+  const recipeName = ref("");
+  const savedRecipes = ref<any[]>([]);
 
-const bases: Ref<BaseBeverageType[]> = ref([
-  {
-    id: "b1",
-    name: "Black Tea",
-    color: "#8B4513",
-  },
-  {
-    id: "b2",
-    name: "Green Tea",
-    color: "#C8E6C9",
-  },
-  {
-    id: "b3",
-    name: "Coffee",
-    color: "#6F4E37",
-  },
-]);
+  function makeBeverage() {
+    savedRecipes.value.push({
+      name: recipeName.value || "New Beverage",
+      temp: currentTemp.value,
+      base: { ...currentBase.value },
+      creamer: { ...currentCreamer.value },
+      syrup: { ...currentSyrup.value },
+      id: Date.now()
+    });
+    recipeName.value = ""; 
+  }
 
-const creamers: Ref<CreamerType[]> = ref([
-  {
-    id: "c1",
-    name: "No Cream",
-    color: "transparent",
-  },
-  {
-    id: "c2",
-    name: "Milk",
-    color: "AliceBlue",
-  },
-  {
-    id: "c3",
-    name: "Cream",
-    color: "#F5F5DC",
-  },
-  {
-    id: "c4",
-    name: "Half & Half",
-    color: "#FFFACD",
-  },
-]);
+  function showBeverage(recipe: any) {
+    currentTemp.value = recipe.temp;
+    currentBase.value = recipe.base;
+    currentCreamer.value = recipe.creamer;
+    currentSyrup.value = recipe.syrup;
+  }
 
-const syrups: Ref<SyrupType[]> = ref([
-  {
-    id: "s1",
-    name: "No Syrup",
-    color: "#c6c6c6",
-  },
-  {
-    id: "s2",
-    name: "Vanilla",
-    color: "#FFEFD5",
-  },
-  {
-    id: "s3",
-    name: "Caramel",
-    color: "#DAA520",
-  },
-  {
-    id: "s4",
-    name: "Hazelnut",
-    color: "#6B4423",
-  },
-]);
-
-const currentTemp = ref(temps.value[1]);
-const currentBase = ref(bases.value[0]);
-const currentCreamer = ref(creamers.value[0]);
-const currentSyrup = ref(syrups.value[0]);
-
-export type { BaseBeverageType, CreamerType, SyrupType };
-export { temps, bases, creamers, syrups };
-export { currentTemp };
-export {currentBase};
-export {currentCreamer};
-export {currentSyrup};
+  return { 
+    temps, bases, creamers, syrups, 
+    currentTemp, currentBase, currentCreamer, currentSyrup,
+    recipeName, savedRecipes, makeBeverage, showBeverage 
+  };
+});
